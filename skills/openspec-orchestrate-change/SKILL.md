@@ -236,7 +236,7 @@ After the last group: review, validate, fix. Severity decides the order of the f
 PKG=$(bash scripts/review-package "$WS" "$MERGE_BASE" HEAD)
 ```
 
-Dispatch [final-reviewer-prompt.md](final-reviewer-prompt.md) on the most capable tier at `xhigh` effort, read-only, with the package, the ledger path, and the change name. It verifies the whole change against its artifacts — what `openspec-verify-change` checks — reviews the branch as code, and re-checks the ledger's deferred minors and parked findings.
+Dispatch [final-reviewer-prompt.md](final-reviewer-prompt.md) on the most capable tier at `xhigh` effort, read-only, with the package, the ledger path, and the change name. It verifies the whole change against its artifacts (through `openspec-verify-change` when the reviewer can load it, its own checklist otherwise), checks every mockup, reviews the whole branch as code (correctness, error handling, over-engineering, structure, duplication, tests), and re-checks the ledger's deferred minors and parked findings. The mockup check and the code review always run, whichever spec path it takes.
 
 Save its report to `$WS/final-review.md` yourself — a subagent answers to you, not to a file. Ledger `Final: review (<K> findings)`. On `FINAL_REVIEW: CLEAN`, go to the [final report](#final-report).
 

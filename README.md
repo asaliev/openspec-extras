@@ -57,7 +57,7 @@ The session acts as an orchestrator and never writes product code itself. For ea
 - a separate **reviewer** gates the group's commits on spec compliance and code quality
 - a bounded **fix loop** resumes the implementer, escalates to a stronger model on the last round, and ends in a scoped re-review
 
-After the last group, one whole-branch review on the most capable model verifies the change against its artifacts. A separate validator, also on the most capable model, checks every finding against the code and decides which hold up. Every finding that holds is fixed through the same bounded fix loop, whatever its severity. The rest are closed with evidence or reported as follow-ups, so nothing is quietly deferred.
+After the last group, one whole-branch review on the most capable model verifies the change against its artifacts and mockups, and reviews the branch as code: correctness, error handling, over-engineering, tangled structure, duplication, dead code, and tests. A separate validator, also on the most capable model, checks every finding against the code and decides which hold up. Every finding that holds is fixed through the same bounded fix loop, whatever its severity. The rest are closed with evidence or reported as follow-ups, so nothing is quietly deferred.
 
 Ask for a single implementation agent and one implementer does every group in turn, with no per-group review: the validated final review is the only gate.
 

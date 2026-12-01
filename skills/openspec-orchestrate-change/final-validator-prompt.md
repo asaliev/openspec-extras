@@ -30,8 +30,8 @@ Agent (read-only type where available):
     ## What you validate
 
     Every finding in the review, at every severity: Spec verification CRITICAL, WARNING,
-    and SUGGESTION; Branch review Critical, Important, and Minor; every ledger item the
-    review reported as still present; every Ruling it challenged. Merge duplicates first —
+    and SUGGESTION; every Visual fidelity difference; Branch review Critical, Important,
+    and Minor; every ledger item the review reported as still present; every Ruling it challenged. Merge duplicates first —
     two findings about the same defect are one.
 
     ## How to judge
@@ -44,9 +44,16 @@ Agent (read-only type where available):
     1. **It is in the code.** What it describes exists at HEAD — not a misreading, not
        already handled elsewhere. If it is handled elsewhere, cite where.
     2. **It is a defect, not a preference.** Wrong or fragile behaviour; a requirement or
-       scenario missed or mis-implemented; a testable scenario with no test; dead code,
-       duplication, or noise the branch introduced; a breach of a named clause in the
-       repo's instruction files. A style point with no named rule is a preference.
+       scenario missed or mis-implemented; a testable scenario with no test; a departure
+       from an approved mockup; dead code, duplication, or noise the branch introduced; a
+       breach of a named clause in the repo's instruction files.
+       Design and readability findings are defects when the evidence is in the code:
+       an abstraction, option, or extension point with a single implementation and at
+       most one caller; a wrapper that only forwards; a check against a state you can show cannot
+       occur; a flag or shared state that couples distant code; a function the branch made
+       do several unrelated jobs; a name that misleads. Confirm the evidence yourself —
+       count the callers, trace the state. A finding that says only "complex" or
+       "cleaner", or that prefers one sound design over another, is a preference.
     3. **It belongs to this change.** Code the branch added or changed, or behaviour the
        change's specs describe.
     4. **Fixing it agrees with the artifacts** — the approved mockups under
