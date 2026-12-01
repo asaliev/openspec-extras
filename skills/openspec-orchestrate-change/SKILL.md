@@ -44,10 +44,11 @@ Parse these from the user's request. Ask only about the change name, and only wh
 | --- | --- | --- |
 | Change name | none — must resolve | Same rule as `openspec-apply-change`: the named change, inferred from context, or the lone active one; otherwise **AskUserQuestion** over `openspec list --json`. Never guess. |
 | Store | none | Pass `--store <id>` on every `openspec` command, as `openspec-apply-change` describes. |
-| Max fix rounds | `3` | Per group. Rounds before the last resume the original implementer; the last round is a fresh implementer one model tier up (one effort level up at the top tier). |
+| Implementers | per group | `single` when the user asks for one implementation agent ("use a single implementer", "one agent for the whole change"). See [Single-implementer mode](#single-implementer-mode): no group reviews; the final review is the only gate. |
+| Max fix rounds | `3` | Per group, and for the final fix loop. Rounds before the last resume the original implementer; the last round is a fresh implementer one model tier up (one effort level up at the top tier). |
 | Model tiers and effort | [Model selection](#model-selection) | The user may pin a model, an effort level, or both per role ("implement with sonnet, final review with opus at max"). A pin overrides [Model selection](#model-selection) for that role only. |
 
-Echo the resolved settings in one line, then start: `Change: X (schema: spec-driven) · 6 groups, 4 remaining · branch: change/x · max 3 fix rounds · effort: per role`. Name any pinned model or effort, and any environment override of effort.
+Echo the resolved settings in one line, then start: `Change: X (schema: spec-driven) · 6 groups, 4 remaining · branch: change/x · implementers: per group · max 3 fix rounds · effort: per role`. Name any pinned model or effort, and any environment override of effort.
 
 ## Setup
 
@@ -214,6 +215,17 @@ When the review is clean, or every open finding is parked with a ruling:
 
 Never start the next group while Critical or Important findings are neither fixed nor parked with a ruling.
 
+## Single-implementer mode
+
+When the user asks for a single implementation agent, one implementer does every group and the per-group review gate is dropped. The [final review](#final-review) — whole branch, most capable tier, `xhigh`, validated, every held finding fixed — is the only gate. Everything not named below runs as in the group loop: preflight, briefs, status handling, rulings, stop conditions, one group at a time.
+
+- **Model and effort.** One implementer for the run, so pick the tier the hardest remaining group would get under [Model selection](#model-selection), at `high` effort. No group review sits behind it to catch a miss. A user pin overrides this.
+- **Dispatch.** Dispatch group 1 from [implementer-prompt.md](implementer-prompt.md) with the single-implementer substitutions there. For each later group, write its brief as usual, record `BASE`, and resume the same implementer with the next brief and report path. Without a resume tool, dispatch one implementer once with every remaining group's brief, in order, and one report file per group.
+- **No group review, no group fix loop.** After `DONE`, confirm the report names the tests, the command, and the output — a report without test evidence is sent back to the implementer, not passed on. Then [complete the group](#5-complete-the-group) and ledger `Group <N>: complete (commits <base7>..<head7>, review skipped — single implementer)`.
+- **Replacing the implementer.** If it reports `BLOCKED` it cannot recover from, or its context runs out, dispatch a fresh implementer for the remaining groups — one tier up if the failure was capability — and ledger the switch. Still one implementer at a time.
+
+The final review then runs unchanged. With no group reviews, there are no deferred minors or parked findings for it to re-check; it reviews the whole branch cold.
+
 ## Final review
 
 After the last group: review, validate, fix. Severity decides the order of the fix list, never its length. A run that fixes only what was labelled Critical or Important ends with a pile of real findings marked "for later", and later does not come.
@@ -290,14 +302,15 @@ Before anything else, collect every ledger line containing `Ruling:` — preflig
 Then, in `openspec-apply-change`'s completion format:
 
 1. Progress `N/M`, the groups completed this run, and any task left unticked because of a parked gap.
-2. Per group: fix rounds used, parked count, commit range.
+2. Per group: fix rounds used, parked count, commit range. In single-implementer mode, the commit range only, and say once that group reviews were skipped by request.
 3. Final review: findings count, the validation split (held / rejected / conflict / outside), fix rounds used, and every residual.
 4. Artifact amendments made to `tasks.md` or `design.md`, with paths.
 5. Rejected findings, one line each with the validator's evidence; outside-change findings as follow-ups; out-of-scope observations from the final re-reviews.
 6. Build and test status from the last implementer report, and the branch with its commit range from `MERGE_BASE`.
 7. **Effort calibration.** Read it from the ledger's model and effort records, never from memory. List only the signals that fired, one line each, as a pin to try on the next run:
    - **Implementer too low**: a group reached the last fix round, or a fix report came back without test output. Name the tier and the level it ran at.
-   - **Group reviewer too low**: a held final-review finding of Critical or Important severity sits in code that a group review passed.
+   - **Group reviewer too low**: a held final-review finding of Critical or Important severity sits in code that a group review passed. (Never fires in single-implementer mode.)
+   - **Single implementer too thin**: in single-implementer mode, the final fix loop reached its last round, or more than a handful of Critical or Important findings held. Suggest per-group mode for a change of this size.
    - **Final reviewer noisy**: the validator rejected more than half of its findings. More effort does not fix this. Look at the prompt or the model first.
    - **Possibly over-provisioned**: every group passed review on its first try, and nothing held at the final review. One run proves little, so suggest trying one level lower on the implementer only.
 
@@ -336,4 +349,5 @@ ORCHESTRATE_RESULT: HALTED
 | "The implementer spawned its own reviewer — extra assurance" | It duplicated a review seat at full cost. Flag it; the group review is the gate. |
 | "Max effort everywhere is the safe choice" | It multiplies turn length and cost on work the next gate already checks. Spend effort where nothing comes after: the final review. |
 | "Effort is optional; the default is fine" | The default is whatever the session or the model happens to use. Pass the level from the table, just like the model. |
+| "The single implementer's group looked risky, so I'll review it anyway" | The user chose the final review as the only gate. Adding group reviews back spends what they declined to spend. |
 | "Two groups look independent; run them together" | Parallel implementers break the `BASE..HEAD` ranges every review depends on. |

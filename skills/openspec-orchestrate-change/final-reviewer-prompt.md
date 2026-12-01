@@ -23,6 +23,9 @@ Agent (read-only type where available):
       findings earlier gates set aside; its `Ruling:` lines are decisions taken on the
       user's behalf, and any `<!-- amended during implementation -->` marker in the design
       is one of them.
+    <In single-implementer mode, add: "No group review ran on this branch. You are the
+    first and only review of every commit, so review each group's code at the depth a
+    group reviewer would, not only the seams between groups.">
     - The repo's agent instruction files — AGENTS.md, CLAUDE.md, or equivalent — and the
       guideline files they point to for the languages in the diff.
 

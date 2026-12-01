@@ -134,6 +134,17 @@ Agent:
 - `<changeDir>` — from the apply instructions JSON
 - Context lines — only what this group needs; never a history of earlier groups
 
+## Single-implementer mode
+
+The same template dispatches the one implementer of a single-implementer run, with these substitutions:
+
+- Replace the first line with: "You are the only implementer of the OpenSpec change "<change-name>". You will implement its task groups one at a time, in order. This dispatch is group <N>."
+- In "You do not dispatch subagents", replace the sentence about the orchestrator dispatching a reviewer with: "Review is the orchestrator's job: after the last group, it dispatches a whole-branch reviewer against your commits. No review runs between groups, so your tests and self-review are the only check until then."
+- Replace "After review findings" with: "After you report, you may be resumed with the next group's brief and report path. Treat each one as a fresh group: read its brief, do the Job steps, write that group's report, and reply with the same status contract. Do not start a group before you are given its brief."
+- Without a resume tool, list every remaining group's brief and report path in order instead, and add: "Do the groups in this order, committing each before starting the next. Reply once at the end, with one status line per group. Stop at the first group you cannot finish and report its status."
+
+Resuming for a later group is a short message, not a new template: `Next: group <N>. Brief: <BRIEF_FILE>. Report: <REPORT_FILE>.` plus any context lines that group needs.
+
 ## Final fix loop
 
 The same template dispatches the final fix implementer, with these substitutions:
