@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenSpec Finalize Change"
+  short_description: "Commit an implemented OpenSpec change, sync and archive its specs, then open the PR or merge into the default branch."
+  default_prompt: "Finalize this OpenSpec change: commit the remaining work in the repo's own commit style, sync and archive the change and commit the specs, then push and open the pull request, or merge into the default branch when the repo has no remote."

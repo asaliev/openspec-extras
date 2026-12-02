@@ -67,6 +67,20 @@ The orchestrator rules on implementation and design questions without stopping, 
 
 Requires a harness that can spawn subagents with an explicit model, and ideally an explicit effort level (Claude Code 2.1.292 or later).
 
+### `openspec-finalize-change`
+
+Finalize an implemented OpenSpec change: commit, sync and archive, deliver.
+
+The skill runs the steps that come after implementation, in order, and stops at the first failure:
+
+- **commit** the remaining work, after the project's build and tests pass (skipped when this session or the `openspec-orchestrate-change` ledger already shows a pass at the current `HEAD`)
+- **sync and archive** the change through `openspec-archive-change`, then commit the specs — in the spec store's repo when the project uses a store, or as a separate commit on the branch when it does not
+- **deliver** the branch, chosen from the repo's remotes: push and open a pull request when `origin` is on GitHub; merge `--no-ff` into the default branch when the repo has no remote, from the worktree that has the default branch checked out; push only for any other remote
+
+Commit, archive, and merge messages follow the repo's own conventions, read from its agent instruction files and `git log`. The skill brings no style of its own: no emoji, type prefix, or scope unless the history uses them. It stages named paths only, never other active changes, and never force pushes, stashes, rebases, or deletes a branch. A merge conflict aborts the merge and stops.
+
+It picks up where `openspec-orchestrate-change` leaves off. Requires the `openspec` CLI and the upstream `openspec-archive-change` skill, plus an authenticated `gh` for pull requests.
+
 ### `openspec-review-cycle`
 
 Run an automated review-and-fix loop on a single OpenSpec change.
@@ -97,6 +111,7 @@ npx skills add asaliev/openspec-extras --skill openspec-align-specs
 npx skills add asaliev/openspec-extras --skill openspec-apply-change-parallel
 npx skills add asaliev/openspec-extras --skill openspec-review-cycle
 npx skills add asaliev/openspec-extras --skill openspec-orchestrate-change
+npx skills add asaliev/openspec-extras --skill openspec-finalize-change
 npx skills add asaliev/openspec-extras --skill openspec-brainstorm
 ```
 
@@ -195,6 +210,33 @@ Expected behavior:
 - Artifacts take their shape from `openspec instructions`, not from the brief. Anything the schema needs that the brainstorm did not settle becomes a question, not an invention.
 - A spike ends in a recommendation, not a change. Anything built during it is labelled throwaway.
 - The skill stops at the artifacts and points at `openspec-apply-change`, `openspec-apply-change-parallel`, or `openspec-orchestrate-change` for implementation.
+
+### `openspec-finalize-change`
+
+Example prompts:
+
+```text
+/openspec-finalize-change add-civil-registry-lookup-client
+```
+
+```text
+Finalize the change and open the PR.
+```
+
+```text
+Wrap up fix-shortcut-row-jump and merge it.
+```
+
+Expected behavior:
+
+- The change resolves from the argument, a lone active change, or a question that proposes the change matching the current branch.
+- On the default branch, the agent creates a branch named after the repo's existing branches, or `change/<name>`.
+- Verification follows the build and test sequence in the repo's agent instruction files, and is skipped only when a pass at the current `HEAD` is already on record.
+- Commit messages copy the repo's history; no emoji or type prefix is added that the history does not use.
+- Specs are synced before the archive. The spec commit stages only what the sync and archive wrote, which in repos that ignore `openspec/changes/archive/` is the specs and the removed change directory.
+- With a GitHub `origin`, the branch is pushed and a PR opened with a Why / What / Verification / Configuration body; an existing PR is reported, not duplicated.
+- With no remote, the branch is merged `--no-ff` into the default branch. The merge stops if that checkout has modified tracked files, aborts on a conflict, and keeps the change branch.
+- The spec store repo is committed but never pushed.
 
 ### `openspec-review-cycle`
 
