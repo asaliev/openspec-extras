@@ -22,11 +22,16 @@ A **task group** is a `## <N>. <title>` section of the change's tasks file — n
 
 Dispatching per checkbox makes a 30-task change cost 60+ sequential agents. Dispatching per group makes it roughly two agents per group plus the final review. Never dispatch per checkbox.
 
-Adjust groups only at preflight, and ledger each adjustment as a ruling:
+The tasks file may come from any authoring flow — `openspec-propose`, `openspec-ff-change`, a brainstorm handoff, or by hand — so its headings were not necessarily cut for dispatch. Generated task lists often put each layer under its own heading and collect the tests in a final section. Every dispatch costs at least an implementer and a review, run in sequence. So use fewer, larger groups, as long as each one is still a piece of work that can be committed and tested on its own, and its diff is still reviewable.
+
+Adjust groups only at preflight, after the [preflight scan](#4-preflight-scan), and ledger each adjustment as a ruling:
 
 - **No group headings** (a schema that tracks a flat list): form groups yourself from consecutive related tasks, 3–6 each.
-- **An oversized group** — more than ~8 tasks, or tasks spanning unrelated areas: split it into consecutive sub-groups `4a`, `4b`.
-- **A trivial group** — one small mechanical task, such as a doc touch-up: let it ride with the adjacent group in one dispatch.
+- **A test-only group** — tasks that only test code that earlier groups build: move each test task into the group that builds the code it tests. A test that exercises several groups goes with the last of them.
+- **Small adjacent groups** — consecutive groups with ~6 tasks or fewer between them that share a file or an interface (the scan's pair rows show which): merge them into one dispatch, `2+3`. A trivial group, such as one doc touch-up, rides with its neighbour even when they share nothing.
+- **An oversized group** — more than ~8 tasks **and** separable into parts whose file sets do not overlap: split it into consecutive sub-groups `4a`, `4b`. Touching several areas is not, by itself, a reason to split.
+
+Most changes land at 3–6 dispatches. When the plan falls outside that range, ledger a one-line reason. These adjustments change dispatch units only: leave the tasks file's headings and numbering as they are, and tick each checkbox at its original line. Ledger lines use the adjusted id (`Group 2+3: complete …`).
 
 ## Preconditions
 
@@ -95,6 +100,8 @@ Before the first dispatch, check the artifacts against each other once. Write th
 - One row per pair of groups that share a file or an interface: what one produces, what the other consumes, and what you found.
 - Every ADDED or MODIFIED requirement maps to at least one group. An unmapped requirement is a finding.
 - **Visual references.** When the change has mockups, one row per group that changes what the user sees: the mockup files that bind it. A change without mockups needs none; its UI is built from the text. One check only: if an artifact says a mockup was approved and its file is not under `<changeDir>/mockups/`, the approved design is missing — a [stop](#stop-conditions). Ask the user where it is and have it saved before any UI group is dispatched.
+
+- **Dispatch plan.** Apply the [group adjustments](#the-unit-of-work-is-the-task-group) using the rows above, and ledger the result in one line: `Dispatch plan: 1, 2+3, 4 (+6.1), 5 — 4 dispatches from 6 groups`.
 
 Rule on each conflict before execution, using [Rulings](#rulings), and ledger it. "The scan is clean" without the rows is not a scan you ran.
 
@@ -335,6 +342,7 @@ ORCHESTRATE_RESULT: HALTED
 | Excuse | Reality |
 | --- | --- |
 | "Each checkbox is a task, so each gets an agent" | That is the 60-agent run. The group is the unit. |
+| "Each heading in the tasks file is one dispatch" | Whoever wrote the file chose the headings, often one per layer. Regroup at preflight into pieces that can be committed and tested on their own. |
 | "I'll fix it myself, dispatching is overhead" | Orchestrator fixes skip review and pollute your context. Resume the implementer. |
 | "Close enough on spec compliance" | A spec gap means not done. Fix it, or hit the cap and adjudicate. |
 | "One more round will converge" | Past the cap the failure is structural. Adjudicate and route. |

@@ -181,6 +181,7 @@ Whenever the handoff wrote or edited artifacts, verify them before reporting the
    - **Coverage** — every capability, behaviour, decision, and verification step in the brief appears in the artifact that owns it.
    - **No additions** — no requirement, scenario, decision, or task the brief did not settle. Remove it, or ask.
    - **Consistency** — the artifacts agree with each other: capabilities in the proposal match the spec directories, every requirement has tasks that build and verify it, the design contradicts no scenario.
+   - **Task shape** — each task heading is a piece of work that can be committed and tested on its own, not a layer (types, service, API) and not a separate "Tests" section at the end. Tests sit with the code they verify. Small neighbouring headings that touch the same files are merged, and most changes need 3–6 headings. Regrouping and renumbering add nothing, so they do not break the No additions rule. The schema's tasks template still sets the format.
    - **Precision** — no placeholders (`TBD`, `TODO`, unfilled template text), no scenario a tester could not check, no requirement with two readings.
    - **Existing work** — for an update, everything the brief named under "Affects existing work" is stated in the artifacts.
 3. **Check visual references** — step 5 of [Visual references](#visual-references).
@@ -202,6 +203,7 @@ Whenever the handoff wrote or edited artifacts, verify them before reporting the
 | "The user approved the mockup; the brief describes it in words" | A description is not the design. Implementers built a different UI from exactly such a description. Save the file. |
 | "The mockup was shown inline; it's in the conversation" | Nobody downstream reads the conversation. If it is not under `mockups/` and named in the design, it is lost. |
 | "`openspec-propose` wrote the artifacts, so they match the brief" | Another skill's output is unchecked. Validate it and read it against the brief. |
+| "One heading per layer, tests at the end — the tasks read cleanly" | Implementation skills dispatch, review, and commit per heading. Layer headings become many small runs, and tests end up separated from their code. Group by pieces that can be committed and tested on their own. |
 | "Validation passed, so the artifacts are right" | The validator checks structure, not that the artifacts say what the user approved. Do the read-through too. |
 
 ## Checklist
